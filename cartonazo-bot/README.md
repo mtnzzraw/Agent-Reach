@@ -1,0 +1,13 @@
+# Bot de pruebas de Cartonazo
+
+Bot **offline**: usa el mismo núcleo de físicas del juego (`app.js`, líneas 1–1091, sin DOM)
+y busca los inputs con control predictivo. No se conecta al servidor ni toca el ranking.
+
+    curl -sL https://cartonazo.net/app.js -o app.js
+    node bot.js                         # etapa de hoy
+    node bot.js 2026-12-12 2026-12-13   # varias etapas
+    node bot.js 2026-12-14 --json       # guarda out/<día>.json (inputs en formato CT.encodeInputs)
+    node bot.js --horizon=2.6           # segundos que simula por delante (2.6 por defecto)
+
+Tras cada bajada reproduce los inputs con `CT.replay` (lo que haría el servidor) y avisa si el tiempo no coincide.
+Las etapas anteriores al 11/12 (antes del arreglo de la caja encajada) no las termina.
