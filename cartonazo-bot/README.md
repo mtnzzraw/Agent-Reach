@@ -11,3 +11,11 @@ y busca los inputs con control predictivo. No se conecta al servidor ni toca el 
 
 Tras cada bajada reproduce los inputs con `CT.replay` (lo que haría el servidor) y avisa si el tiempo no coincide.
 Las etapas anteriores al 11/12 (antes del arreglo de la caja encajada) no las termina.
+
+## Jugar en la web real (play.js)
+
+    npm i playwright && npx playwright install chromium
+    node play.js          # ventana visible: inicia sesión, pulsa Enter en la terminal y dale a JUGAR
+    node play.js --test   # headless, sin red hacia el servidor (no envía nada)
+
+Inyecta `window.__bot` (el gancho del propio juego) con el control predictivo, usando el `CT`/`G` reales de la página.
