@@ -5,9 +5,9 @@
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8').split('\n').slice(0, 1091).join('\n');
 const CT = new Function('module', src + '\nreturn CT;')({ exports: {} });
-const DT = CT.DT, day = '2026-12-14', T = CT.genTrack(day);
 const args = process.argv.slice(2), file = args.find(a => !a.startsWith('--'));
 const opt = (k, d) => { const a = args.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
+const DT = CT.DT, day = opt('day', '2026-12-14'), T = CT.genTrack(day);
 const SECS = +opt('secs', 300); let seed = +opt('seed', 1) * 7919 + 13;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const OUT = opt('out', path.join(__dirname, 'out', 'opt' + opt('seed', 1) + '.json'));
