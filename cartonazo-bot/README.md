@@ -19,3 +19,14 @@ Las etapas anteriores al 11/12 (antes del arreglo de la caja encajada) no las te
     node play.js --test   # headless, sin red hacia el servidor (no envía nada)
 
 Inyecta `window.__bot` (el gancho del propio juego) con el control predictivo, usando el `CT`/`G` reales de la página.
+
+## Mejor bajada (replays/)
+
+`replays/2026-12-14.json`: 63.517 s, 0 caídas, obtenida con `optimize.js` partiendo del fantasma del 1.º del día
+(descargado con las llamadas públicas `/board` y `/ghost` del propio juego) y mejorándolo por búsqueda local.
+
+    node play.js --test --replay=replays/2026-12-14.json   # comprueba en la web real SIN enviar nada
+    node play.js --replay=replays/2026-12-14.json          # con tu sesión: se envía al ranking
+
+Solo vale para el día 2026-12-14 (la etapa cambia a medianoche, hora de Madrid).
+`analyze.js` reproduce fantasmas y muestra su técnica; `optimize.js` mejora una bajada.

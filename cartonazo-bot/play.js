@@ -6,6 +6,18 @@
 const readline = require('readline');
 const { chromium } = require('playwright');
 const TEST = process.argv.includes('--test');
+const RP = (process.argv.find(a => a.startsWith('--replay=')) || '').slice(9);
+const REPLAY = RP ? JSON.parse(require('fs').readFileSync(RP, 'utf8')).codes : null;
+
+// Reproduce inputs precalculados paso a paso (exacto: sustituye CT.qInp, que es lo que el juego graba y envía)
+function installReplay(codes) {
+  const orig = CT.qInp; let used = 0;
+  CT.qInp = function (inp) {
+    if (typeof G === 'undefined' || G.mode !== 'run' || !G.P || G.tuto) return orig(inp);
+    const k = G.codes.length, c = k < codes.length ? codes[k] : codes[codes.length - 1];
+    used++; const d = CT.decInp(c); d.code = c; return d;
+  };
+}
 
 // Se ejecuta dentro de la página: usa el CT, G y T reales del juego.
 function makeBot() {
@@ -43,11 +55,12 @@ function makeBot() {
   if (TEST) await page.route(/supabase\.co|googletagmanager|googlesyndication|doubleclick/, r => r.abort());
   page.on('pageerror', e => console.log('pageerror:', e.message));
   await page.goto('https://cartonazo.net', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(`window.__makeBot = ${makeBot.toString()};`);
+  await page.evaluate(`window.__makeBot = ${makeBot.toString()}; window.__installReplay = ${installReplay.toString()};`);
 
   if (TEST) {
     await page.waitForFunction(() => typeof startRun === 'function' && typeof G !== 'undefined');
-    await page.evaluate(() => { localStorage.setItem('ctz_tuto', '1'); NET.me.nick = 'bot'; window.__bot = window.__makeBot(); });
+    await page.evaluate(() => { localStorage.setItem('ctz_tuto', '1'); NET.me.nick = 'bot'; });
+    if (REPLAY) await page.evaluate(c => window.__installReplay(c), REPLAY); else await page.evaluate(() => { window.__bot = window.__makeBot(); });
     await page.evaluate(() => { sessionStorage.setItem('ctzNoAcct', '1'); startRun(true); });
     const t0 = Date.now();
     while (Date.now() - t0 < 240000) {
@@ -61,6 +74,6 @@ function makeBot() {
 
   console.log('1) Inicia sesión en la ventana (código por correo).\n2) Cuando veas el menú, pulsa Enter aquí.\n3) Dale a JUGAR en la etapa de hoy: el bot conduce solo.\n   (Ctrl+C para parar)');
   await new Promise(r => readline.createInterface({ input: process.stdin }).once('line', r));
-  await page.evaluate(() => { window.__bot = window.__makeBot(); });
+  if (REPLAY) await page.evaluate(c => window.__installReplay(c), REPLAY); else await page.evaluate(() => { window.__bot = window.__makeBot(); });
   console.log('Bot activo. Para quitarlo: recarga la página.');
 })();
