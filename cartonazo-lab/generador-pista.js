@@ -1,4 +1,4 @@
-// GENERADOR DE PISTA de Cartonazo (L67-389 de ct-core.js = app.js real, sin modificar). Convierte CT.STAGES[día] en la pista.
+// GENERADOR DE PISTA de Cartonazo (L68-390 de ct-core.js = app.js real, build fd758101, sin modificar). Convierte CT.STAGES[día] en la pista.
 // Depende de CT (hash, mulberry32, clamp...) y de las constantes de ct-core.js; para ejecutarlo usa ct-core.js completo.
 
 // ===== Etapas v10 (OK de David 14/12; corte 17/12): desde HANDDAY, etapas de autor (CT.STAGES, al final de este archivo) y,

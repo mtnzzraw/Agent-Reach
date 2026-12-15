@@ -1,0 +1,62 @@
+// MAPA DE HOY · 2026-12-16 · Oficinas Cartón Corp. (OFICINAS)
+// Copia sin modificar de ct-core.js (= app.js real, build fd758101): definición de la etapa (L1110-1164) y su asignación al día (L1229).
+// 'seq' = tramos del autor (l = recta m · r = radio m · a = ángulo grados · d = sentido · s = pendiente · zone/puerta/etc.).
+// CT.genTrack (generador-pista.js) lo convierte en la pista de 1198 puntos con paredes (wallDrag) y checkpoints en 399 y 799.
+
+CT.STAGE_DRAFTS.oficinas = { name: 'Oficinas Cartón Corp.', theme: 'oficina', tag: 'OFICINAS', d: 'Bajas por dentro de la sede de Cartón Corp.: despachos, salas de reuniones, el open space, la cafetería… y un atajo por los baños. Pegarse a la pared frena.', hw: 3.3, margin: 0.5, barrier: 'mampara', finS: 0, wave: 0, noBar: true, wallDrag: 0.9,
+  decor: { oficina: 2 },
+  // zone = planta (p3 dirección y salas, p2 open space, p1 cafetería y recepción) o rampa entre plantas. door: puerta al empezar el tramo
+  seq: [
+    { l: 20, s: 0, zone: 'p3', b: 'cristal' },
+    { r: 9, a: 90, d: 1, s: 0, zone: 'p3', b: ['gente', 'cristal'] },
+    { l: 40, s: 0, zone: 'p3', door: 'cajas', b: ['cajas', 'cubiculo'] },
+    { r: 9, a: 90, d: -1, s: 0, zone: 'p3', b: 'gente' },
+    { l: 14, s: 0, zone: 'p3', b: ['archivo', 'plantas'] },
+    { r: 7, a: 180, d: 1, s: 0, zone: 'p3', room: 'juntas' },
+    { l: 32, s: 0, zone: 'p3', b: ['impresoras', 'cristal'] },
+    { r: 7, a: 180, d: -1, s: 0, zone: 'p3', room: 'jefe' },
+    { l: 32, s: 0, zone: 'p3', b: ['cubiculo', 'gente'] },
+    { r: 9, a: 90, d: 1, s: 0, zone: 'p3', b: 'gente' },
+    { l: 20, s: 0, zone: 'p3', door: 'impresoras', b: ['plantas', 'cajas'] },
+    { r: 9, a: 90, d: -1, s: 0, zone: 'p3', b: 'gente' },
+    { l: 20, s: 0, zone: 'p3', b: 'cristal' },
+    { l: 48, s: 0.12, zone: 'rampa' },
+    { l: 12, s: 0, zone: 'p2', door: 'gente', b: 'gente' },
+    { r: 9, a: 90, d: 1, s: 0, zone: 'p2', b: ['cubiculo', 'gente'] },
+    { l: 32, s: 0, zone: 'p2', b: ['cubiculo', 'impresoras'] },
+    { r: 9, a: 90, d: -1, s: 0, zone: 'p2', b: 'gente' },
+    { l: 34, s: 0, zone: 'p2', door: 'cajas', b: ['cajas', 'cubiculo'] },
+    { r: 9, a: 90, d: -1, s: 0, zone: 'p2', b: 'gente' },
+    { l: 32, s: 0, zone: 'p2', b: ['archivo', 'cubiculo'] },
+    { r: 9, a: 90, d: 1, s: 0, zone: 'p2', b: 'gente' },
+    { l: 22, s: 0, zone: 'p2', b: 'cubiculo' },
+    { r: 16, a: 45, d: 1, s: 0, zone: 'p2', b: ['impresoras', 'gente'] },
+    { l: 5, s: 0, zone: 'p2', b: 'gente' },
+    { r: 16, a: 45, d: -1, s: 0, zone: 'p2', b: ['gente', 'cajas'] },
+    { l: 20, s: 0, zone: 'p2', b: 'cubiculo' },
+    { r: 7, a: 180, d: 1, s: 0, zone: 'p2', room: 'copias' },
+    { l: 30, s: 0, zone: 'p2', b: ['cubiculo', 'archivo'] },
+    { r: 7, a: 180, d: -1, s: 0, zone: 'p2', room: 'almacen' },
+    { l: 30, s: 0, zone: 'p2', b: ['gente', 'cubiculo'] },
+    { l: 48, s: 0.12, zone: 'rampa' },
+    { l: 12, s: 0, zone: 'p1', door: 'impresoras', b: 'gente' },
+    { r: 10, a: 90, d: -1, s: 0, zone: 'p1', b: ['cafe', 'gente'] },
+    { l: 30, s: 0, zone: 'p1', b: ['cafe', 'plantas'] },
+    { r: 10, a: 90, d: 1, s: 0, zone: 'p1', b: 'gente' },
+    { l: 20, s: 0, zone: 'p1', b: ['cajas', 'cafe'] },
+    { r: 14, a: 90, d: 1, s: 0, zone: 'p1', b: 'gente' },
+    { l: 26, s: 0, zone: 'p1', door: 'gente', b: ['plantas', 'cafe'] },
+    { r: 10, a: 90, d: -1, s: 0, zone: 'p1', b: 'gente' },
+    { l: 30, s: 0, zone: 'p1', b: ['cafe', 'cajas'] },
+    { r: 8, a: 180, d: -1, s: 0, zone: 'p1', room: 'cocina' },
+    { l: 12, s: 0, zone: 'p1', b: ['gente', 'archivo'] },
+    { r: 8, a: 180, d: 1, s: 0, zone: 'p1', room: 'sala' },
+    { l: 18, s: 0, zone: 'p1', b: 'gente' },
+    { l: 14, s: 0, zone: 'p1', room: 'banos' },
+    { l: 12, s: 0, zone: 'p1', w: 2.6, m: 0.35, room: 'cabina' },
+    { l: 18, s: 0, zone: 'p1', room: 'trasera', b: 'cajas' },
+    { r: 12, a: 90, d: -1, s: 0, zone: 'p1', b: 'gente' },
+    { l: 45, s: 0, zone: 'p1', b: 'gente' }
+  ] };
+
+CT.STAGES['2026-12-16'] = CT.STAGE_DRAFTS.oficinas; // Oficinas v2: OK David 15/12 17:01 («podemos publicarlo» tras arreglar lo que se atraviesa)
