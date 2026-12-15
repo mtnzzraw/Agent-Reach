@@ -1,0 +1,118 @@
+{
+ "live": {
+  "n": 1729,
+  "start": 8,
+  "finish": 1694,
+  "cps": [
+   576,
+   1153
+  ],
+  "ramps": [
+   1529
+  ],
+  "crests": [
+   155,
+   724
+  ],
+  "type": "autor",
+  "typeName": "COSTA E ISLOTES",
+  "theme": "Playa",
+  "hw": 4.3,
+  "margin": 3,
+  "x": "5816fb56",
+  "y": "f1541aa1",
+  "alt": "a87be649",
+  "slope": "fac15a8f",
+  "limA": "2bb93bb6",
+  "hwA": "34c735f9",
+  "surf": "38ce87fc",
+  "obs": "95a42a8e",
+  "nobs": 77,
+  "types": [
+   "hay"
+  ],
+  "haz": 0,
+  "puddles": 0,
+  "sig": "11bonwv",
+  "day": "2026-12-15",
+  "Gday": "2026-12-15",
+  "name": "Cala de los Islotes",
+  "tag": "COSTA E ISLOTES"
+ },
+ "local": {
+  "n": 1729,
+  "start": 8,
+  "finish": 1694,
+  "cps": [
+   576,
+   1153
+  ],
+  "ramps": [
+   1529
+  ],
+  "crests": [
+   155,
+   724
+  ],
+  "type": "autor",
+  "typeName": "COSTA E ISLOTES",
+  "theme": "Playa",
+  "hw": 4.3,
+  "margin": 3,
+  "x": "5816fb56",
+  "y": "f1541aa1",
+  "alt": "a87be649",
+  "slope": "fac15a8f",
+  "limA": "2bb93bb6",
+  "hwA": "34c735f9",
+  "surf": "38ce87fc",
+  "obs": "95a42a8e",
+  "nobs": 77,
+  "types": [
+   "hay"
+  ],
+  "haz": 0,
+  "puddles": 0,
+  "sig": "11bonwv",
+  "day": "2026-12-15"
+ },
+ "diffs": [],
+ "calls": [
+  {
+   "m": "GET",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/functions/v1/api/config?r=&n=1",
+   "s": 200,
+   "body": "{\"mail\":true,\"items\":4,\"tags\":1,\"news\":[{\"d\":\"2026-12-12\",\"t\":\"¡Retransmision en directo de las etapas!\",\"x\":\"A partir de hoy todas las etapas y eventos especiales seran retransmitidos a horas pico especificas en twitch.tv/cartonazonet y proximamente tambien en Youtube.\\nEsperemos que las disfruteis tanto como nosotros y nos hagan vivir las bajadas a la montaña al 100%\",\"id\":\"s1797091191100\",\"ty\":\"nov\"},{\"d\":\"2026-12-13\",\"t\":\"Etapas de 6 tipos distintos\",\"x\":\"Desde el 14 de diciembre cada día toca un tipo de etapa: curvas con desniveles, curvas rápidas y chicanes, subida, zona inundada (evita "
+  },
+  {
+   "m": "POST",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/realtime/v1/api/broadcast",
+   "s": 202,
+   "body": ""
+  },
+  {
+   "m": "GET",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/functions/v1/api/board?day=2026-12-15",
+   "s": 200,
+   "body": "{\"day\":\"2026-12-15\",\"tref\":118.792,\"rows\":[{\"id\":\"15ff7f3e-2747-44bb-8d9f-3572f67268c9\",\"nick\":\"_DeLuque_\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"kraft\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"microondas\",\"helmet\":\"ninguno\",\"sticker\":\"luna\"},\"t\":81.608},{\"id\":\"f523a324-a53b-4bec-94c7-e5a686c67896\",\"nick\":\"daix\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"graffiti2\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"estandar\",\"helmet\":\"calabaza\",\"sticker\":\"ninguna\"},\"t\":81.767},{\"id\":\"50873d31-b062"
+  },
+  {
+   "m": "GET",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/functions/v1/api/global",
+   "s": 200,
+   "body": "{\"upto\":\"2026-12-14\",\"rows\":[{\"id\":\"50873d31-b062-46c2-b035-a3e66ef2bc19\",\"nick\":\"GLOS\",\"bot\":false,\"pts\":43,\"wins\":1,\"podiums\":2,\"days\":2,\"cc\":\"ES\",\"tg\":[\"vic1\",\"og\"]},{\"id\":\"d55aa903-7e43-44b5-a4bc-3c0e920d2c21\",\"nick\":\"CaVaLho\",\"bot\":false,\"pts\":39,\"wins\":1,\"podiums\":1,\"days\":4,\"cc\":\"ES\",\"tg\":[\"vic1\",\"og\"]},{\"id\":\"f6e89b59-c815-49d4-9bfb-25969069a86c\",\"nick\":\"Hugo__21_\",\"bot\":false,\"pts\":27,\"wins\":1,\"podiums\":1,\"days\":3,\"cc\":\"ES\",\"tg\":[\"vic1\",\"og\"]},{\"id\":\"4459b1ee-1ee4-4214-a385-ea0c97bdfb71\",\"nick\":\"SiempreArribaTT\",\"bot\":false,\"pts\":27,\"wins\":0,\"podiums\":1,\"days\":2,\"cc\":\"ES\",\"tg\":[\"og\"]}"
+  },
+  {
+   "m": "GET",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/functions/v1/api/board?day=2026-12-15",
+   "s": 200,
+   "body": "{\"day\":\"2026-12-15\",\"tref\":118.792,\"rows\":[{\"id\":\"15ff7f3e-2747-44bb-8d9f-3572f67268c9\",\"nick\":\"_DeLuque_\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"kraft\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"microondas\",\"helmet\":\"ninguno\",\"sticker\":\"luna\"},\"t\":81.608},{\"id\":\"f523a324-a53b-4bec-94c7-e5a686c67896\",\"nick\":\"daix\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"graffiti2\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"estandar\",\"helmet\":\"calabaza\",\"sticker\":\"ninguna\"},\"t\":81.767},{\"id\":\"50873d31-b062"
+  },
+  {
+   "m": "GET",
+   "u": "https://skqaasiinujwmaacndra.supabase.co/functions/v1/api/board?day=2026-12-15",
+   "s": 200,
+   "body": "{\"day\":\"2026-12-15\",\"tref\":118.792,\"rows\":[{\"id\":\"15ff7f3e-2747-44bb-8d9f-3572f67268c9\",\"nick\":\"_DeLuque_\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"kraft\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"microondas\",\"helmet\":\"ninguno\",\"sticker\":\"luna\"},\"t\":81.608},{\"id\":\"f523a324-a53b-4bec-94c7-e5a686c67896\",\"nick\":\"daix\",\"skin\":\"clasico\",\"cc\":\"ES\",\"lo\":{\"box\":\"graffiti2\",\"flag\":\"ninguno\",\"skin\":\"clasico\",\"drift\":\"normal\",\"trail\":\"polvo\",\"wheel\":\"estandar\",\"engine\":\"estandar\",\"helmet\":\"calabaza\",\"sticker\":\"ninguna\"},\"t\":81.767},{\"id\":\"50873d31-b062"
+  }
+ ]
+}
