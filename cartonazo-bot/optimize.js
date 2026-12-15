@@ -8,7 +8,7 @@ const CT = new Function('module', src + '\nreturn CT;')({ exports: {} });
 const args = process.argv.slice(2), file = args.find(a => !a.startsWith('--'));
 const opt = (k, d) => { const a = args.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const DT = CT.DT, day = opt('day', '2026-12-14'), T = CT.genTrack(day);
-const SECS = +opt('secs', 300); let seed = +opt('seed', 1) * 7919 + 13;
+const BIG = +opt('big', 0), SECS = +opt('secs', 300); let seed = +opt('seed', 1) * 7919 + 13;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const OUT = opt('out', path.join(__dirname, 'out', 'opt' + opt('seed', 1) + '.json'));
 let codes = fs.existsSync(OUT) && args.includes('--resume') ? JSON.parse(fs.readFileSync(OUT)).codes : Array.from(CT.decodeInputs(JSON.parse(fs.readFileSync(file)).i, 120 * 600));
@@ -33,9 +33,9 @@ const clampS = s => Math.max(-100, Math.min(100, s));
 const mk = (steer, c) => ((clampS(steer) + 100) & 255) | (c & ~255);
 while ((Date.now() - t0) / 1000 < SECS) {
   it++;
-  const n = codes.length, s = Math.floor(rnd() * (n - 2)), L = 4 + Math.floor(rnd() * (rnd() < 0.7 ? 60 : 300)), e = Math.min(n, s + L);
+  const n = codes.length, s = Math.floor(rnd() * (n - 2)), L = 4 + Math.floor(rnd() * (rnd() < 0.7 ? 60 : 300) * (BIG ? 3 : 1)), e = Math.min(n, s + L);
   const nc = codes.slice(); const m = rnd();
-  if (m < 0.35) { const d = Math.round((rnd() - 0.5) * 60); for (let k = s; k < e; k++) nc[k] = mk(((nc[k] & 255) - 100) + d, nc[k]); }                 // desplazar giro
+  if (m < 0.35) { const d = Math.round((rnd() - 0.5) * (BIG ? 160 : 60)); for (let k = s; k < e; k++) nc[k] = mk(((nc[k] & 255) - 100) + d, nc[k]); }                 // desplazar giro
   else if (m < 0.55) { const v = Math.round((rnd() < 0.5 ? -100 : rnd() < 0.5 ? 100 : (rnd() - 0.5) * 200)); for (let k = s; k < e; k++) nc[k] = mk(v, nc[k]); }  // giro constante
   else if (m < 0.70) { nc.splice(s, 0, nc[s]); }                                                                                                      // insertar un paso (retrasa el resto)
   else if (m < 0.85) { nc.splice(s, 1); }                                                                                                             // quitar un paso (adelanta el resto)
