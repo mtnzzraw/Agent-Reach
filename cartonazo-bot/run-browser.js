@@ -3,12 +3,12 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const url = process.argv[2] || 'http://localhost:8080';
-const params = fs.existsSync(process.argv[3] || 'best-params.json') ? JSON.parse(fs.readFileSync(process.argv[3] || 'best-params.json')) : {};
+const params = fs.existsSync('best-params.json') ? JSON.parse(fs.readFileSync('best-params.json')) : {};
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+if (fs.existsSync(`lines/${day}.json`)) params.line = JSON.parse(fs.readFileSync(`lines/${day}.json`)).line; // trazada optimizada del día
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1000, height: 640 } });
   await pg.addInitScript(fs.readFileSync(__dirname + '/pilot.js', 'utf8'));
-  await pg.addInitScript(p => { window.__bot = (T, P) => window.CTZ_PILOT.makePilot(p)(T, P); }, params);
-  // makePilot guarda estado (histéresis); creamos una sola instancia por carga
   await pg.addInitScript(p => { const f = window.CTZ_PILOT.makePilot(p); window.__bot = (T, P) => f(T, P); }, params);
   pg.on('pageerror', e => console.log('pageerror', e.message));
   await pg.goto(url); await pg.waitForTimeout(2000);
