@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartonazo · banco de pruebas del piloto</title>
+<meta name="claude:search" content="Simulador en el navegador de un piloto automático para una caja de cartón que baja una montaña, con la física de un juego de carreras diario. Se ve el circuito desde arriba, la caja repitiendo la bajada y el tiempo; un botón mejora la trazada por prueba y error. Funciona sin conexión, en móvil. También: banco de pruebas, optimizador de trazada.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:#1b1612;color:#f3e7d6;padding:12px;max-width:640px;margin:auto}
+h1{font-size:18px;margin:4px 0 2px}p.s{margin:0 0 10px;color:#c9b79c;font-size:13px}
+canvas{width:100%;background:#2a2119;border-radius:10px;touch-action:none;display:block}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+button{flex:1;min-width:120px;padding:12px;border:0;border-radius:10px;background:#c8955a;color:#1b1612;font-weight:700;font-size:15px}
+button.g{background:#3a2e22;color:#f3e7d6}button:disabled{opacity:.5}
+input{flex:1;padding:10px;border-radius:10px;border:1px solid #5a4630;background:#2a2119;color:#f3e7d6;font-size:15px}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k div{background:#2a2119;border-radius:10px;padding:8px;text-align:center}
+.k b{display:block;font-size:20px}.k span{font-size:11px;color:#c9b79c}
+#log{font-size:12px;color:#c9b79c;min-height:2.6em}
+</style></head><body>
+<h1>📦 Cartonazo · banco de pruebas</h1>
+<p class="s">Simulación local con la física del juego. No se conecta a cartonazo.net ni envía nada.</p>
+<canvas id="cv" width="640" height="640"></canvas>
+<div class="k"><div><b id="kt">–</b><span>tiempo</span></div><div><b id="kf">–</b><span>caídas</span></div><div><b id="kb">–</b><span>mejor</span></div></div>
+<div class="row"><input id="day" type="date"><button id="bsim">▶ Simular</button></div>
+<div class="row"><button id="bopt" class="g">🧪 Mejorar (prueba y error)</button><button id="bstop" class="g" disabled>■ Parar</button></div>
+<div class="row"><button id="breset" class="g">Restablecer trazada guardada</button></div>
+<div id="log"></div>
+<script>
+/*CORE*/
+/*PILOT*/
+const SAVED = /*SAVED*/;   // {params, days:{día:{line,vs,hs,time}}}
+(function(){
+const $=id=>document.getElementById(id), cv=$('cv'), g=cv.getContext('2d'), log=m=>$('log').textContent=m;
+const key='ctz-bench-v1'; let store={}; try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(store))}catch(e){}};
+const today=CT.dayKey(); $('day').value=today;
+let T=null, S=null, rep=null, optRun=false;
+const knot=SAVED.params.knot||12;
+function setup(){ T=CT.genTrack($('day').value); const nk=Math.ceil(T.n/knot)+2, d=store[$('day').value]||SAVED.days[$('day').value]||{};
+  S={line:(d.line||[]).slice(),vs:(d.vs||[]).slice(),hs:(d.hs||[]).slice()};
+  for(const k of ['line','hs']) while(S[k].length<nk) S[k].push(0); while(S.vs.length<nk) S.vs.push(1);
+  $('kb').textContent=d.time?(+d.time).toFixed(2)+' s':'–'; }
+const prm=s=>Object.assign({},SAVED.params,{line:s.line,vs:s.vs,hs:s.hs});
+function sim(s,rec){ const pil=CTZ_PILOT.makePilot(prm(s)),P=CT.newPlayer(T),fr=[]; let n=0;
+  while(P.state!=='done'&&P.t<200){ const q=CT.qInp(pil(T,P)); CT.step(T,P,q,CT.DT); P.ev.length=0; if(rec&&(n++%12===0)) fr.push([P.x,P.y,P.state==='fall']); }
+  return {t:P.t,falls:P.falls,done:P.state==='done',fr}; }
+const score=r=>(r.done?r.t:1000)+12*r.falls;
+let bb=null; function bounds(){ let a=1e9,b=1e9,c=-1e9,d=-1e9; for(let i=0;i<T.n;i+=4){a=Math.min(a,T.x[i]);c=Math.max(c,T.x[i]);b=Math.min(b,T.y[i]);d=Math.max(d,T.y[i]);} bb={a,b,c,d};}
+function draw(pos,trail){ const W=cv.width,pad=24; if(!bb)bounds(); const sc=Math.min((W-2*pad)/(bb.c-bb.a||1),(W-2*pad)/(bb.d-bb.b||1)); const ox=(W-(bb.c-bb.a)*sc)/2,oy=(W-(bb.d-bb.b)*sc)/2;
+  const X=x=>ox+(x-bb.a)*sc,Y=y=>oy+(bb.d-y)*sc; g.clearRect(0,0,W,W);
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#5b5f66';g.lineWidth=Math.max(3,(T.hw*2)*sc);g.beginPath();for(let i=0;i<T.n;i+=2){i?g.lineTo(X(T.x[i]),Y(T.y[i])):g.moveTo(X(T.x[i]),Y(T.y[i]));}g.stroke();
+  g.strokeStyle='#8a6a45';g.lineWidth=1;g.stroke();
+  g.fillStyle='#d9a441';for(const o of T.obs){g.fillRect(X(o.x)-1.5,Y(o.y)-1.5,3,3);}
+  const f=T.finish;g.fillStyle='#fff';g.fillRect(X(T.x[f])-5,Y(T.y[f])-5,10,10);g.fillStyle='#4caf50';g.fillRect(X(T.x[T.startIdx])-5,Y(T.y[T.startIdx])-5,10,10);
+  if(trail){g.strokeStyle='#ff7a3d';g.lineWidth=2;g.beginPath();trail.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();}
+  if(pos){g.fillStyle=pos[2]?'#e53935':'#ffcc80';g.fillRect(X(pos[0])-5,Y(pos[1])-5,10,10);} }
+function play(r){ rep=r; let i=0; const t0=performance.now(); $('kt').textContent=r.t.toFixed(2)+' s'; $('kf').textContent=r.falls;
+  (function tick(now){ if(rep!==r)return; i=Math.min(r.fr.length-1,Math.floor((now-t0)/1000*10*6)); draw(r.fr[i],r.fr.slice(0,i+1)); if(i<r.fr.length-1)requestAnimationFrame(tick); })(t0); }
+$('bsim').onclick=()=>{ setup(); const r=sim(S,true); play(r); log(`Bajada de ${$('day').value}: ${r.t.toFixed(2)} s, ${r.falls} caídas.`+(SAVED.days[$('day').value]||store[$('day').value]?'':' (sin trazada guardada para este día: piloto base)')); };
+$('breset').onclick=()=>{ delete store[$('day').value]; save(); setup(); log('Trazada restablecida.'); };
+$('bstop').onclick=()=>{ optRun=false; };
+$('day').onchange=()=>{ rep=null; bb=null; setup(); draw(); log(''); };
+$('bopt').onclick=()=>{ if(optRun)return; setup(); bb=null; let best=score(sim(S)),it=0,nk=S.line.length,t0=Date.now(); optRun=true; $('bopt').disabled=true; $('bstop').disabled=false;
+  const lim=k=>Math.max(.3,(T.hwA?T.hwA[Math.min(T.n-1,k*knot)]:T.hw)-1.4), r2=x=>Math.round(x*100)/100;
+  (function chunk(){ const e=Date.now()+60;
+    while(optRun&&Date.now()<e){ it++; const c={line:S.line,vs:S.vs,hs:S.hs}, m=Math.random(), k=Math.floor(Math.random()*nk), w=1+Math.floor(Math.random()*4);
+      if(m<.5){c.line=S.line.slice();const d=(Math.random()-.5)*2.4;for(let q=-w;q<=w;q++){const kk=k+q;if(kk>=0&&kk<nk)c.line[kk]=r2(Math.max(-lim(kk),Math.min(lim(kk),c.line[kk]+d*(1-Math.abs(q)/(w+1)))));}}
+      else if(m<.9){c.vs=S.vs.slice();const d=(Math.random()-.4)*.25;for(let q=-w;q<=w;q++){const kk=k+q;if(kk>=0&&kk<nk)c.vs[kk]=r2(Math.max(.5,Math.min(2,c.vs[kk]+d*(1-Math.abs(q)/(w+1)))));}}
+      else{c.hs=S.hs.slice();for(let q=0;q<w;q++)if(k+q<nk)c.hs[k+q]=c.hs[k+q]?0:1;}
+      const s=score(sim(c)); if(s<best){best=s;S=c;} }
+    $('kb').textContent=best.toFixed(2)+' s'; log(`Probando… ${it} intentos · mejor ${best.toFixed(2)} s · ${((Date.now()-t0)/1000).toFixed(0)} s`);
+    if(optRun&&it<20000) setTimeout(chunk,0); else { optRun=false; $('bopt').disabled=false; $('bstop').disabled=true; store[$('day').value]={line:S.line,vs:S.vs,hs:S.hs,time:best}; save(); const r=sim(S,true); play(r); log(`Listo: ${r.t.toFixed(2)} s, ${r.falls} caídas (guardado en este navegador).`); } })(); };
+setup(); draw(); log('Pulsa ▶ Simular para ver la bajada.');
+})();
+</script></body></html>
