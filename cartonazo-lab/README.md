@@ -37,7 +37,7 @@ node validate.js best-<...>.json [dias…]   # fidelidad vs CT.replay + generali
 | Estrategia | Tiempo | Caídas |
 |---|---|---|
 | conservadora | 113,9 s | 0 |
-| centro | 108,2 s | 0 |
+| centro | 117,4 s | 1 (atascado) |
 | cuerda tensa | 105,5 s | 0 |
 | agresiva | 102,7 s | 0 |
 | optimizada (1500 evaluaciones) | **90,8 s** | 0 |
