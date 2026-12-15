@@ -10,7 +10,7 @@ let line = new Array(nk).fill(0), best = score(line); const t0 = Date.now();
 console.log(day, 'inicio', best.toFixed(2));
 for (let it = 0; it < iters; it++) {
   const c = line.slice(), k = Math.floor(Math.random() * nk), w = 1 + Math.floor(Math.random() * 4), d = (Math.random() - 0.5) * 2.4;
-  for (let q = -w; q <= w; q++) { const kk = k + q; if (kk < 0 || kk >= nk) continue; c[kk] = Math.max(-lim(kk), Math.min(lim(kk), c[kk] + d * (1 - Math.abs(q) / (w + 1)))); }
+  for (let q = -w; q <= w; q++) { const kk = k + q; if (kk < 0 || kk >= nk) continue; c[kk] = Math.round(Math.max(-lim(kk), Math.min(lim(kk), c[kk] + d * (1 - Math.abs(q) / (w + 1)))) * 100) / 100; }
   const s = score(c); if (s < best) { best = s; line = c; }
   if (it % 100 === 0) console.log(it, best.toFixed(2), ((Date.now() - t0) / 1000).toFixed(0) + 's');
 }
