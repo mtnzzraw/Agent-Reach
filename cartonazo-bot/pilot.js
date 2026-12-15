@@ -27,9 +27,12 @@
         const vc = Math.sqrt(p.latAcc / c), vk = Math.sqrt(vc * vc + 2 * p.decel * (k - i));
         if (vk < vlim) vlim = vk;
       }
-      const vT = vlim;
+      const fk = Math.min(n - 1, i) / p.knot, ka = Math.floor(fk), kb = ka + 1, ku = fk - ka;
+      const vs = p.vs ? (p.vs[Math.min(p.vs.length - 1, ka)] * (1 - ku) + p.vs[Math.min(p.vs.length - 1, kb)] * ku) : 1;
+      const hand = p.hs && p.hs[Math.min(p.hs.length - 1, ka)] ? 1 : 0;
+      const vT = vlim * vs;
       const brake = v > vT * p.brakeMargin ? 1 : 0;
-      return { steer: s, brake, push: brake ? 0 : (v < vT ? 1 : 0), hand: 0 };
+      return { steer: s, brake, push: brake ? 0 : (v < vT ? 1 : 0), hand: hand };
     };
   }
   root.CTZ_PILOT = { makePilot, DEF };

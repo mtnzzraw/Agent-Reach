@@ -5,7 +5,7 @@ const fs = require('fs');
 const url = process.argv[2] || 'http://localhost:8080';
 const params = fs.existsSync('best-params.json') ? JSON.parse(fs.readFileSync('best-params.json')) : {};
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
-if (fs.existsSync(`lines/${day}.json`)) params.line = JSON.parse(fs.readFileSync(`lines/${day}.json`)).line; // trazada optimizada del día
+if (fs.existsSync(`lines/${day}.json`)) Object.assign(params, (({ line, vs, hs }) => ({ line, vs, hs }))(JSON.parse(fs.readFileSync(`lines/${day}.json`)))); // trazada, velocidad y freno de mano del día
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1000, height: 640 } });
   await pg.addInitScript(fs.readFileSync(__dirname + '/pilot.js', 'utf8'));
