@@ -1,4 +1,4 @@
-// GENERADOR DE PISTA de Cartonazo (L67-388 de ct-core.js = app.js real, sin modificar). Convierte CT.STAGES[día] en la pista.
+// GENERADOR DE PISTA de Cartonazo (L67-389 de ct-core.js = app.js real, sin modificar). Convierte CT.STAGES[día] en la pista.
 // Depende de CT (hash, mulberry32, clamp...) y de las constantes de ct-core.js; para ejecutarlo usa ct-core.js completo.
 
 // ===== Etapas v10 (OK de David 14/12; corte 17/12): desde HANDDAY, etapas de autor (CT.STAGES, al final de este archivo) y,
@@ -323,3 +323,4 @@ CT.genTrack = function (key, tryN) {
   let tight = 0, hair = 0; for (const p of pieces) { if (p.type === 'curve' && p.radius < 30) tight++; if (p.tag === 'hairpin') hair++; }
   T.stats = { type: STK || null, haz: (T.haz || []).length, bridge: !!T.bridge, hairpins: hair, len: n, curves: pieces.filter(p => p.type === 'curve').length, tight, ramps: T.ramps.length, drop: Math.round(Array.from(T.slope).reduce((a, b) => a + b, 0)) };
   return T;
+};
