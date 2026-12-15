@@ -55,7 +55,7 @@ function planLine(T, p) {
   for (let i = 0; i < n; i++) out[i] = clamp(out[i], lo[i], hi[i]);
   const X = new Float64Array(n), Y = new Float64Array(n);
   for (let i = 0; i < n; i++) { X[i] = T.x[i] - T.ty[i] * out[i]; Y[i] = T.y[i] + T.tx[i] * out[i]; }
-  return { off: out, X, Y };
+  return { off: out, X, Y, lo, hi };
 }
 
 // curvatura firmada de la línea por puntos (radio de circunferencia por 3 puntos separados k)
@@ -84,6 +84,7 @@ function speedProfile(T, L, p) {
     kk = Math.max(kk, 1e-4);
     const vl = Math.sqrt(aLow / kk);
     v[i] = Math.min(PHk.vmax * 1.2, vl <= tipV ? vl : Math.max(tipV, Math.sqrt(aHigh / kk)));
+    if (p.vmul) v[i] *= p.vmul[i]; // multiplicador de velocidad objetivo por tramo (lo optimiza es.js)
   }
   for (const r of T.ramps) for (let j = Math.max(0, r - 6); j <= r; j++) v[j] = Math.min(v[j], p.rampV); // aterrizar recto y no pasarse
   const ds = 1, aB = PHk.brake * p.brakeUse;
@@ -93,11 +94,11 @@ function speedProfile(T, L, p) {
 
 // ---------- Controlador ----------
 const DEFAULTS = { lineBlend: 1, edge: 1.4, obsClear: 0.5, relaxStep: 6, relaxIters: 400, avoidCones: true,
-  gripUse: 0.8, tipMargin: 0.97, brakeUse: 0.8, kSmooth: 4, rampV: 18, ld0: 4, ld1: 0.35, brakeLead: 0, overspeed: 0.6, useHand: false, steerGain: 1, steerQuant: 0 };
+  gripUse: 0.8, tipMargin: 0.97, brakeUse: 0.8, kSmooth: 4, rampV: 18, ld0: 4, ld1: 0.35, brakeLead: 0, overspeed: 0.6, pushOver: -0.2, rollMax: 0, useHand: false, steerGain: 1, steerQuant: 0 };
 
 function makeController(T, params = {}) {
   const p = Object.assign({}, DEFAULTS, params);
-  const L = planLine(T, p), S = speedProfile(T, L, p), n = T.n;
+  const L = p.lineOverride || planLine(T, p), S = speedProfile(T, L, p), n = T.n;
   const PHk = T.key >= CT.EASYDAY ? CT.PH_EASY : CT.PH;
   const ctrl = function (P) {
     if (P.state !== 'run') return { steer: 0, push: 0 };
@@ -108,12 +109,14 @@ function makeController(T, params = {}) {
     const wDes = v * 2 * Math.sin(e) / dist * p.steerGain;             // velocidad angular deseada
     const wmax = Math.min(PHk.yawMax, PHk.latCap / Math.max(v, 1.5));  // la misma ley que CT.step
     let steer = clamp(wDes / wmax, -1, 1);
-    if (PHk.tipV && v > PHk.tipV - 0.5) steer = clamp(steer, -PHk.tipSteer * p.tipMargin, PHk.tipSteer * p.tipMargin); // no cruzar el umbral de vuelco
+    if (PHk.tipV && v > PHk.tipV - 0.5) { // umbral de vuelco: solo se supera mientras el balanceo (roll) quede bajo rollMax
+      const lim = p.rollMax > 0 && P.roll < p.rollMax ? 1 : PHk.tipSteer * p.tipMargin; steer = clamp(steer, -lim, lim);
+    }
     if (p.steerQuant) steer = Math.round(steer * p.steerQuant) / p.steerQuant;
     // velocidad: objetivo = perfil en el punto de frenada previsto
     const jb = Math.min(n - 1, i + Math.round(p.brakeLead + v * 0.15));
     const vt = S.v[jb];
-    const brake = v > vt + p.overspeed ? 1 : 0, push = v < vt - 0.2 && !brake ? 1 : 0;
+    const brake = v > vt + p.overspeed ? 1 : 0, push = v < vt + p.pushOver && !brake ? 1 : 0;
     return { steer, brake, push, hand: p.useHand && brake && Math.abs(steer) > 0.9 && v > 7 ? 1 : 0 };
   };
   ctrl.params = p; ctrl.line = L; ctrl.profile = S;
