@@ -10,14 +10,14 @@ return {n:T.n,start:T.startIdx,finish:T.finish,cps:T.cps,ramps:T.ramps,crests:T.
   p.on('response', async r => { const u = r.url(); if (/supabase\.co/.test(u)) { let body = ''; try { body = (await r.text()).slice(0, 600); } catch (e) {} calls.push({ m: r.request().method(), u: u.replace(/\?.*/, m => m.slice(0, 60)), s: r.status(), body }); } });
   await p.goto('https://cartonazo.net/', { waitUntil: 'networkidle', timeout: 60000 }).catch(e => console.log('goto', e.message));
   await p.waitForTimeout(4000);
-  const live = await p.evaluate(`(()=>{const day=CT.dayKey(); const T=track(day); const out=(${FN})(T); out.day=day; out.Gday=G.day; out.name=(CT.STAGES[day]||{}).name||null; out.tag=(CT.STAGES[day]||{}).tag||null; return out;})()`);
-  const T = CT.genTrack(live.day); const local = eval(FN)(T); local.day = live.day;
-  const keys = Object.keys(local).filter(k => !['day'].includes(k)); const diffs = [];
-  for (const k of keys) if (JSON.stringify(local[k]) !== JSON.stringify(live[k])) diffs.push(k);
-  console.log('Día que usa la web (CT.dayKey, Madrid):', live.day, '· G.day:', live.Gday, '· etapa de autor:', live.name, '/', live.tag);
-  console.table(keys.map(k => ({ campo: k, web_real: JSON.stringify(live[k]).slice(0, 60), mi_simulador: JSON.stringify(local[k]).slice(0, 60), igual: JSON.stringify(local[k]) === JSON.stringify(live[k]) })));
-  console.log(diffs.length ? 'DIFERENCIAS: ' + diffs.join(', ') : 'SIN DIFERENCIAS en ' + keys.length + ' campos');
-  console.log('\nLlamadas de la propia página al servidor (solo carga, sin jugar):'); console.table(calls.map(c => ({ m: c.m, url: c.u.slice(-70), s: c.s })));
-  fs.writeFileSync('verify-live.json', JSON.stringify({ live, local, diffs, calls }, null, 1));
+  const days = process.argv.slice(2).length ? process.argv.slice(2) : [null];
+  for (const d of days) {
+    const live = await p.evaluate(`(()=>{const day=${d ? JSON.stringify(d) : 'CT.dayKey()'}; const T=track(day); const out=(${FN})(T); out.day=day; out.Gday=G.day; out.build=window.CTZ_BUILD||null; out.name=(CT.STAGES[day]||{}).name||null; return out;})()`);
+    const T = CT.genTrack(live.day); const local = eval(FN)(T); local.day = live.day;
+    const keys = Object.keys(local).filter(k => k !== 'day'), diffs = keys.filter(k => JSON.stringify(local[k]) !== JSON.stringify(live[k]));
+    console.log(`Día ${live.day} (${live.name}) · G.day ${live.Gday} · build web ${live.build} · firma web ${live.sig} / local ${local.sig} · ${diffs.length ? 'DIFERENCIAS: ' + diffs.join(', ') : 'SIN DIFERENCIAS en ' + keys.length + ' campos'}`);
+  }
+  console.log('\nLlamadas de la propia página al servidor (solo carga, sin jugar):'); console.log(calls.length + ' llamadas de la propia página (config/board/global/presencia)');
+  
   await b.close();
 })();

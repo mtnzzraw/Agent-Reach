@@ -1,3 +1,4 @@
+if (typeof window !== 'undefined') window.CTZ_BUILD='fd758101'; // (Cartonazo Lab: única modificación: protegido con typeof window para poder cargarlo en Node; original: window.CTZ_BUILD='fd758101';)
 // ===== Cartonazo · núcleo (pista diaria + físicas). Sin DOM: se prueba en Node. =====
 const CT = {};
 CT.mulberry32 = function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
